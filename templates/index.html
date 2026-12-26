@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sigma AI · Course Assistant</title>
+  <link rel="icon" href="/static/sigma.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script id="lessons" type="application/json">{{ lessons | tojson }}</script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#home" aria-label="Sigma AI home"><img src="/static/sigma.svg" alt="">Sigma AI</a>
+    <nav aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#ask">Assistant</a>
+      <a href="#library">Video library</a>
+      <a href="#saved">Saved</a>
+    </nav>
+    <div class="actions">
+      <button id="history" data-icon="history" aria-label="Chat history"><span>History</span></button>
+      <span class="divider"></span>
+      <button id="theme" class="icon-btn" aria-label="Switch to dark mode" data-icon="moon"></button>
+    </div>
+  </header>
+  <main>
+    <section id="home">
+      <div class="overview">
+        <div class="lead">
+          <h1>Turn videos into<br>searchable text.</h1>
+          <p>Get a timestamped transcript of your video. Search for a phrase or ask a question to jump straight to the answer.</p>
+          <div class="hero-actions">
+            <button class="open-upload cta" data-icon="upload">Upload video</button>
+            <a href="#ask">Ask the assistant<span data-icon="right"></span></a>
+          </div>
+        </div>
+        <div class="examples" role="group" aria-labelledby="example-label">
+          <h2 id="example-label">Try an example</h2>
+          <button data-example="6" aria-pressed="true"><span data-icon="lecture"></span>Lectures<small>Review key concepts</small></button>
+          <button data-example="2" aria-pressed="false"><span data-icon="code"></span>Tutorials<small>Follow the code</small></button>
+          <button data-example="10" aria-pressed="false"><span data-icon="library"></span>Walkthroughs<small>Find a specific step</small></button>
+        </div>
+      </div>
+      <div class="showcase">
+        <article class="preview" aria-label="Example transcript">
+          <button id="example-video" title="Open full video and transcript">
+            <img alt="" width="64" height="52">
+            <span><strong></strong><small></small></span>
+            <span data-icon="arrow"></span>
+          </button>
+          <div id="excerpts" aria-live="polite"></div>
+          <div class="example-actions">
+            <button class="cta" id="example-play" data-icon="start">Play</button>
+            <button class="outline" id="example-download" data-icon="download" title="Download full transcript" aria-label="Download full transcript"></button>
+            <button class="outline open-upload" data-icon="plus">Add file</button>
+          </div>
+          <audio id="sample" preload="none"></audio>
+        </article>
+      </div>
+    </section>
+    <section id="ask" hidden>
+      <div class="workspace">
+        <div class="intro">
+          <h1>What do you want to <span>learn?</span></h1>
+          <p>Ask anything about the Sigma Web Development Course.</p>
+        </div>
+        <div class="chat-head" hidden>
+          <h2>Course assistant</h2>
+          <button class="outline" id="new" data-icon="plus">New chat</button>
+        </div>
+        <div id="messages" aria-live="polite"></div>
+        <form id="composer">
+          <textarea aria-label="Ask a question" rows="2" maxlength="1000" placeholder="Ask a question about the course…" required></textarea>
+          <div class="controls">
+            <div class="filter">
+              <button type="button" id="scope" aria-haspopup="true" aria-expanded="false"></button>
+              <div id="options" class="panel" hidden></div>
+            </div>
+            <button type="button" class="open-upload" data-icon="upload" aria-label="Upload video" title="Upload video"><span>Upload</span></button>
+            <button type="button" id="mic" class="icon-btn" data-icon="mic" aria-label="Dictate question" title="Dictate question" hidden></button>
+            <button type="submit" id="send" data-icon="up" aria-label="Send question" title="Send question"></button>
+          </div>
+        </form>
+        <div class="suggestions">
+          <div class="section-heading"><h2>Suggested questions</h2><button data-icon="shuffle" id="shuffle">Shuffle</button></div>
+          <div id="cards"></div>
+        </div>
+      </div>
+      <footer>AI can make mistakes. Check the linked timestamps to verify answers.</footer>
+    </section>
+    <section id="library" class="collection" hidden>
+      <div class="library-heading">
+        <h1>Video library</h1>
+        <button class="open-upload cta" data-icon="upload">Upload video</button>
+      </div>
+      <p>Sigma Web Development Course</p>
+      <div id="jobs" aria-live="polite"></div>
+      <div id="videos"></div>
+    </section>
+    <section id="saved" class="collection" hidden>
+      <h1>Saved moments</h1>
+      <p>Revisit the parts of the course you’ve bookmarked on this device.</p>
+      <div id="bookmarks"></div>
+    </section>
+  </main>
+  <dialog id="uploader" aria-labelledby="upload-heading">
+    <div class="section-heading"><h2 id="upload-heading">Upload video</h2><button class="icon-btn close" aria-label="Close upload" data-icon="close"></button></div>
+    <form id="upload-form">
+      <p>Whisper will create an English transcript. Once the video is indexed, you can ask questions and jump to matching moments.</p>
+      <label class="file-box">
+        <span data-icon="upload" id="file-name">Choose a video or drop it here</span>
+        <small>MP4, WebM, MOV, M4V or MKV · Up to 1 GB</small>
+        <input type="file" name="video" accept=".mp4,.webm,.mov,.m4v,.mkv" required aria-label="Choose a video">
+      </label>
+      <label>Video title
+        <input type="text" name="title" maxlength="120" placeholder="Use the file name">
+      </label>
+      <p id="upload-status" role="status"></p>
+      <progress id="transfer" max="100" value="0" aria-label="Upload progress" hidden></progress>
+      <button class="cta" type="submit" data-icon="upload">Upload and index</button>
+    </form>
+  </dialog>
+  <dialog id="drawer" aria-label="Chat history">
+    <div class="section-heading"><h2>Chat history</h2><button class="icon-btn close" aria-label="Close history" data-icon="close"></button></div>
+    <div id="chats"></div>
+  </dialog>
+  <dialog id="player" aria-label="Course video">
+    <div class="section-heading"><h2 id="player-title"></h2><button class="icon-btn close" aria-label="Close player" data-icon="close"></button></div>
+    <video controls playsinline preload="metadata"></video>
+    <div class="player-actions">
+      <button id="save-current" class="outline"></button>
+      <button class="outline" id="ask-video" data-icon="chat">Ask about video</button>
+      <button class="icon-btn" id="download" data-icon="download" title="Download full transcript" aria-label="Download full transcript"></button>
+      <a target="_blank" rel="noopener noreferrer" id="external">Open on YouTube ↗</a>
+    </div>
+    <input type="search" id="search" placeholder="Search transcript…" aria-label="Search transcript">
+    <div id="transcript"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

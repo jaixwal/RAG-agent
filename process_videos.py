@@ -1,7 +1,9 @@
 #process audios to chunks
-import os 
+import os
 import subprocess
-files=os.listdir("samplevids")
+os.makedirs("audios", exist_ok=True)
+os.makedirs("samplevids", exist_ok=True)
+files = [name for name in os.listdir("samplevids") if " #" in name and name.endswith(".webm")]
 
 for file in files:
     tutorial_number=file.split(" [")[0].split(" #")[1]
